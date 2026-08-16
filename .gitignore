@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local configuration and secrets
+.env
+.env.*
+config.yaml
+*.local.yaml
+*.secret.*
+
+# Browser state and credentials
+chrome-profile/
+browser-profile/
+user-data-dir/
+Default/
+Cookies
+Cookies-journal
+Login Data
+Login Data-journal
+Local State
+Session Storage/
+Local Storage/
+IndexedDB/
+
+# Generated files and local work
+data/output/*
+!data/output/.gitkeep
+progress/*
+!progress/.gitkeep
+*.log
+
+# Office temp files
+~$*.xlsx
+~$*.docx
+
+# macOS
+.DS_Store

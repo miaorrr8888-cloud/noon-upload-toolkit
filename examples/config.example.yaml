@@ -1,0 +1,32 @@
+marketplace:
+  name: noon
+  seller_lab_base_url: "https://login.noon.partners"
+  default_marketplace_country: "SA"
+  currency: "SAR"
+
+listing_defaults:
+  brand_fallback: "Generic"
+  country_of_origin: "China"
+  item_condition: "New"
+  fulfillment_mode: "manual-review"
+  require_human_submit_confirmation: true
+
+pricing:
+  exchange_rate_source: "manual"
+  target_net_margin_percent: 20
+  include_vat_review: true
+
+image_rules:
+  min_width_px: 1000
+  min_height_px: 1000
+  preferred_aspect_ratio: "1:1"
+  max_images: 9
+  reject_watermarks: true
+  reject_qr_codes: true
+  reject_contact_info: true
+
+paths:
+  input_dir: "data/input"
+  output_dir: "data/output"
+  image_dir: "assets/images"
+  progress_dir: "progress"

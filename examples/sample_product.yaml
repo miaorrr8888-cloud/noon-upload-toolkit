@@ -1,0 +1,40 @@
+source:
+  supplier_url: "https://example.com/product/placeholder"
+  source_note: "Placeholder only. Replace with your own approved supplier data."
+
+product:
+  english_title: "White Ceramic Coffee Mug 350ml"
+  arabic_title: ""
+  partner_sku: "SAMPLE-MUG-350-WHITE"
+  brand: "Generic"
+  category_hint: "Kitchen & Dining > Coffee & Tea > Cup & Saucer"
+  country_of_origin: "China"
+  item_condition: "New"
+
+content:
+  feature_bullets:
+    - "Premium ceramic material for daily coffee and tea use."
+    - "Microwave and dishwasher safe."
+    - "Simple design suitable for home or office."
+  long_description: "A simple ceramic mug prepared as placeholder content for template testing."
+  material: "Ceramic"
+  color: "White"
+  capacity: 350
+  capacity_unit: "ml"
+  package_contents: "1 x Ceramic Mug"
+
+offer:
+  price: 29
+  sale_price: ""
+  barcode: ""
+  stock: ""
+  warehouse: ""
+  fulfillment: "manual-review"
+
+images:
+  main: "assets/images/sample/main_1.jpg"
+  additional: []
+
+review:
+  compliance_status: "pending"
+  human_notes: "Replace all placeholder values before use."
