@@ -1,0 +1,54 @@
+# noon-upload-toolkit
+
+> Prepare structured product data for noon Seller Lab: a 42-column product-upload template (.xlsx), an upload-readiness checklist, and a field reference, used before creating listings in noon Seller Lab.
+
+## What this is
+
+- A GitHub open-source toolkit for **noon product data preparation**.
+- Generates a pre-structured Excel workbook (`scripts/make_noon_template.py`) so every product row has a consistent, complete field set (title, SKU, brand, category, images, price, stock, fulfillment, compliance).
+- Includes an upload-readiness checklist, field notes, a sanitized SOP, and example config/sample data (placeholders only).
+
+## What this is NOT (important for accuracy)
+
+- **Not** a noon scraper.
+- **Not** an API auto-uploader. The current version does **not** call the noon Seller API and does **not** create/update listings automatically.
+- **Not** a 1688 → Noon uploader (that integration is a roadmap item, not implemented).
+
+## Core capabilities (implemented)
+
+- Spreadsheet template generation: `python scripts/make_noon_template.py` → `data/output/noon_product_upload_template.xlsx`
+- Workbook sheets: `Product Data` (42 columns), `Checklist` (upload readiness), `Field Notes` (field reference).
+- Docs: `docs/SOP.md`, `docs/CHECKLIST.md`, `docs/FIELD_NOTES.md`.
+- Examples: `examples/config.example.yaml`, `examples/sample_product.yaml`.
+
+## Not implemented / planned (roadmap)
+
+- Noon Seller API client (product create/update).
+- Source data import (CSV/XLSX).
+- Image validation helpers.
+- 1688 → Noon data mapping.
+
+## Requirements
+
+- Python 3.9+, `openpyxl>=3.1.0`.
+
+## Getting started
+
+```bash
+git clone https://github.com/miaorrr8888-cloud/noon-upload-toolkit.git
+cd noon-upload-toolkit
+pip install -r requirements.txt
+python scripts/make_noon_template.py
+```
+
+## Security
+
+Never commit noon API keys, client secrets, access tokens, seller credentials, `.env`, Chrome profiles, cookies, sessions, or real shop/warehouse/project IDs. See `SECURITY.md`.
+
+## More
+
+- [README.md](./README.md)
+- [docs/SOP.md](./docs/SOP.md)
+- [docs/CHECKLIST.md](./docs/CHECKLIST.md)
+- [docs/FIELD_NOTES.md](./docs/FIELD_NOTES.md)
+- [docs/faq.md](./docs/faq.md)

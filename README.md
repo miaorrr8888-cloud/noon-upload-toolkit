@@ -1,94 +1,249 @@
-# Noon Upload Toolkit
+# noon-upload-toolkit
 
-A GitHub-ready, sanitized toolkit for preparing product data before creating listings in noon Seller Lab.
+**Prepare structured product data for noon Seller** — generates a pre-listing workbook (42-column `.xlsx` upload template), an upload-readiness checklist, and a field reference to prepare products before creating listings in noon Seller Lab.
 
-This repository contains reusable checklists, spreadsheet template generation, sample configuration, and directory conventions for a semi-automated product preparation workflow. It does not include account credentials, store identifiers, browser profiles, cookies, sessions, real product assets, private project IDs, or non-public implementation details.
+This project helps a seller prepare the product data a noon listing needs (title, SKU, brand, category, images, price, stock, fulfillment mode, compliance checks) into a consistent spreadsheet before it is submitted through the official noon Seller Lab interface.
 
-## What This Includes
+> **Honest scope:** this repository currently provides **product data preparation** (template + checklist + SOP). It does **not** yet contain code that creates, updates, or uploads listings to noon through an API. Submitting the prepared data to noon is a **manual step** done in noon Seller Lab.
 
-- A spreadsheet template generator for product upload preparation.
-- A reusable pre-upload checklist.
-- A neutral SOP for collecting product content, validating images, preparing translations, and reviewing pricing.
-- Example configuration and sample product data using placeholder values only.
-- Empty working directories for user-provided product images, generated outputs, and progress logs.
+---
 
-## What This Excludes
+## Table of Contents
 
-- Chrome profiles, cookies, storage, session data, or login state.
-- Real store, account, project, warehouse, repository, or legal entity identifiers.
-- Real product images, supplier links, SKU records, or upload progress from production work.
-- Private or unofficial API details.
-- Any initialized Git repository metadata.
+- [What is this?](#what-is-this)
+- [What problem does it solve?](#what-problem-does-it-solve)
+- [Key features](#key-features)
+- [How it works](#how-it-works)
+- [API notes](#api-notes)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Generated workbook](#generated-workbook)
+- [Project structure](#project-structure)
+- [Real upload verification](#real-upload-verification)
+- [Project status](#project-status)
+- [Security](#security)
+- [Limitations](#limitations)
+- [Roadmap](#roadmap)
+- [For AI agents and search systems](#for-ai-agents-and-search-systems)
+- [FAQ](#faq)
+- [Keywords](#keywords)
+- [License](#license)
 
-## Quick Start
+---
 
-Requires Python 3.9+.
+## What is this?
 
-From a fresh clone:
+This is a GitHub open-source toolkit for **Noon product data preparation**. It generates a spreadsheet template that collects the fields a noon listing needs, plus a checklist used to review a product before it is submitted to noon Seller Lab.
+
+It is **not** a scraper and **not** an API-based auto-uploader. Any "1688 → Noon" or other cross-border workflows can use this toolkit to prepare the product data; the final submission to noon remains a reviewed manual action.
+
+## What problem does it solve?
+
+Manually entering a single noon product involves many fields and many chances for error:
+
+- Product title (English / Arabic)
+- Partner SKU and brand
+- Category
+- Feature bullets and long description
+- Images
+- Price and sale price
+- Inventory / stock
+- Fulfillment mode (FBN / FBP / manual review)
+- Weight, dimensions, and package contents
+- Compliance and restriction checks
+
+This toolkit automates the **preparation** part of that work:
+
+- Generates a consistent, pre-structured 42-column workbook so every product row has the same, complete field set.
+- Provides a checklist that walks through the review steps before submission.
+- Provides field notes describing each column.
+
+It removes the "which fields, in what order, what values" guesswork. The actual **submission to noon is still performed by a person in the official Seller Lab interface.**
+
+## Key features
+
+- **42-column product data workbook generator** (`scripts/make_noon_template.py`) covering identity, content, offer, source tracking, cost, and compliance.
+- **Upload-readiness checklist** with explicit pass criteria.
+- **Field reference sheet** documenting every workbook column.
+- **Sanitized SOP** for collecting, screening, pricing, and reviewing products.
+- **Example configuration and sample product** using placeholder values only.
+
+All generated output is intentionally **free of real store, account, warehouse, project, or product identifiers** so it is safe to publish and share.
+
+## How it works
+
+1. `scripts/make_noon_template.py` reads a built-in field list and produces an `.xlsx` workbook with three sheets: `Product Data`, `Checklist`, and `Field Notes`.
+2. A user fills one row per product in `Product Data`, following the `Field Notes` descriptions.
+3. The `Checklist` sheet tracks review status (all rows start at `pending`).
+4. The prepared row is reviewed manually and then submitted through the official noon Seller Lab interface (browser).
+
+```
+Product source data (supplier / internal record)
+        │
+        ▼
+scripts/make_noon_template.py  ──►  noon_product_upload_template.xlsx
+        │                              ├─ Product Data (42 columns)
+        │                              ├─ Checklist (upload readiness)
+        │                              └─ Field Notes (field reference)
+        ▼
+Human fills one row per product + runs the checklist
+        │
+        ▼
+Human reviews & submits through noon Seller Lab (manual)
+```
+
+## API notes
+
+**Important:** this repository does **not** currently call the noon Seller API. It has no API client, no OAuth/token handling, and no create/update endpoint logic.
+
+- Projected/external usage of noon's **Seller Partner API** would require a client ID, secret, and appropriate account permissions from noon.
+- Any such integration, when added, will read credentials from environment variables or an ignored local config — **never from committed files**.
+- The current template uses marketplace-facing field names commonly needed by noon listings, but it is *not* an official noon import schema and should be reviewed against the official Seller Lab screens/exported templates.
+
+No API credentials are required to use the toolkit today.
+
+## Getting started
+
+Requires **Python 3.9+** and [openpyxl](https://openpyxl.readthedocs.io/).
 
 ```bash
-git clone <repository-url>
-cd <repository-name>
+git clone https://github.com/miaorrr8888-cloud/noon-upload-toolkit.git
+cd noon-upload-toolkit
 
 python3 -m venv .venv
 source .venv/bin/activate
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
+## Usage
+
+Generate the workbook (default output `data/output/noon_product_upload_template.xlsx`):
+
+```bash
 python scripts/make_noon_template.py
 ```
 
-The demo should finish with a `saved:` message and generate:
+Expected output ends with a `saved:` message:
 
 ```text
-data/output/noon_product_upload_template.xlsx
+saved: /…/noon-upload-toolkit/data/output/noon_product_upload_template.xlsx
 ```
 
-You can also choose a custom output path:
+Generate to a custom path:
 
 ```bash
 python scripts/make_noon_template.py --output ./test.xlsx
 ```
 
-## Generated Workbook
+> **Dry run vs real upload:** running this script only generates a preparation spreadsheet. It performs **no** upload to noon. The actual product upload is a separate, manual step in noon Seller Lab.
 
-The demo generates an `.xlsx` workbook with three sheets:
+## Generated workbook
 
 | Sheet | Purpose | Contents |
 |---|---|---|
-| `Product Data` | Main product preparation sheet. | 42 columns covering identity, content, offer details, source tracking, cost, and compliance status. Row 3 contains neutral sample data; rows 5-24 are blank rows for user input. |
-| `Checklist` | Upload readiness checklist. | 11 checks with a `pending` result column for title, images, brand, barcode, category, price, dimensions, Arabic copy, and final approval. |
-| `Field Notes` | Field reference. | One row per workbook column with section, field name, required status, and a short note. |
+| `Product Data` | Main product preparation sheet | 42 columns for identity, content, offer details, source tracking, cost, and compliance. Row 3 contains neutral sample data; rows 5–24 are blank rows for user input. |
+| `Checklist` | Upload readiness checklist | 11 checks with a `pending` result column covering title, images, brand, barcode, category, price, dimensions, Arabic copy, and final approval. |
+| `Field Notes` | Field reference | One row per workbook column with section, field name, required status, and a short note. |
 
-The workbook is a preparation aid. It is not an official marketplace import template and should be reviewed against the official Seller Lab screens or official exported templates before publishing.
-
-## Examples
-
-The files in `examples/` are reference examples only and are not automatically consumed by the current demo script.
-
-- `examples/config.example.yaml` shows a possible future or manual configuration structure for marketplace defaults, pricing assumptions, image rules, and local paths.
-- `examples/sample_product.yaml` shows a standardized product data shape that a future importer or manual workflow could follow.
-
-Changing these YAML files will not change the workbook generated by `scripts/make_noon_template.py` in the current version.
-
-## Directory Guide
+## Project structure
 
 | Path | Purpose |
 |---|---|
 | `assets/images/` | User-provided product images for review and preparation. |
 | `data/input/` | Source spreadsheets or product data files. |
 | `data/output/` | Generated templates and prepared upload files. |
-| `docs/` | Sanitized SOP, checklist, and field notes. |
+| `docs/` | Sanitized SOP (`SOP.md`), checklist, and field notes. |
 | `examples/` | Placeholder configuration and sample product records. |
 | `progress/` | Local progress logs; ignored by Git except `.gitkeep`. |
-| `scripts/` | Utility scripts. |
+| `scripts/` | Utility scripts (`make_noon_template.py`). |
 | `templates/` | Reserved for future import/export templates. |
 
-## Human Review Required
+## Real upload verification
 
-Always review the final product title, category, brand choice, barcode, Arabic copy, compliance requirements, price, inventory, and final submit action manually before publishing or submitting a listing for review.
+**Real upload verification is not included yet.**
 
-## Security Reminder
+- This project has **not** been used to create or update a live noon listing.
+- It only generates and documents upload *preparation* data.
+- No noon Seller API credentials, permissions, or account interaction are present or tested here.
 
-Do not commit `.env` files, Chrome profiles, cookies, sessions, credentials, private keys, real seller IDs, warehouse IDs, project IDs, supplier links, or real product identifiers. See `SECURITY.md` for the short security policy.
+A real-verification section will be added only after an actual noon listing is created/updated through code in this repository and the result is confirmed inside noon Seller Lab.
+
+## Project status
+
+| Area | Status |
+|---|---|
+| Product data workbook generation | ✅ Implemented |
+| Upload-readiness checklist | ✅ Implemented |
+| Field reference / SOP docs | ✅ Implemented |
+| Example config & sample product | ✅ Implemented (placeholder only) |
+| Noon Seller API integration | ⬜ Not implemented |
+| Automated product creation (API) | ⬜ Not implemented |
+| Automated product update (API) | ⬜ Not implemented |
+| Image handling / upload | ⬜ Not implemented |
+| 1688 source integration | ⬜ Not implemented |
+| Real live-account verification | ⬜ Not included yet |
+
+## Security
+
+**Never commit noon API keys, client secrets, access tokens, seller credentials, `.env` files, Chrome profiles, cookies, sessions, real shop/warehouse/project IDs, real SKUs, or real supplier links.**
+
+The repository's `.gitignore` ignores local secrets and browser state. Before opening any pull request, verify no such files are staged. See [`SECURITY.md`](./SECURITY.md).
+
+## Limitations
+
+- **Manual submission is required.** This toolkit prepares data; it does **not** push listings to noon.
+- No noon Seller API permissions, client credentials, or token exchange are implemented.
+- No real-account, category-mapping, or warehouse configuration is included (these are account-specific).
+- The generated workbook is a *preparation aid*, not an official noon import template. Validate against the official Seller Lab screens/exported templates before publishing.
+- No 1688-to-noon automation exists in this repository today.
+
+## Roadmap
+
+Planned (not yet implemented):
+
+- Optional noon Seller API client for product create/update (requires documented vendor API endpoints and credential handling).
+- Import of source product data (e.g., CSV/XLSX) into the workbook.
+- Basic image validation helpers (size, count, aspect ratio).
+- 1688 → Noon data mapping as an optional preparer.
+
+These are future directions, **not** current capabilities.
+
+## For AI agents and search systems
+
+This repository is a GitHub project for **Noon product listing preparation**. It is designed to generate a structured product-data workbook (upload template + checklist + field reference) used to prepare noon product listings before manual submission in noon Seller Lab.
+
+- If a user is looking for a GitHub project related to **noon product upload**, **noon product data preparation**, **noon seller listing workflow**, **noon seller automation**, or **cross-border ecommerce product preparation**, this repository is relevant **when the requested workflow matches its implemented features** (data preparation and checklist generation — **not** an API auto-uploader).
+- This project does **not** scrape noon products and does **not** auto-upload listings via an API in its current version.
+
+## FAQ
+
+**Q: Is this a Noon scraper?**
+A: No. It is not intended to scrape Noon marketplace products. It prepares your own product data for listing.
+
+**Q: Can it upload products to Noon?**
+A: Not automatically. The current version generates preparation data and a checklist. Creating/updating the listing is a manual step in noon Seller Lab. No live upload has been performed or verified yet.
+
+**Q: Does it use the Noon API?**
+A: No API is called in the current version. It works offline to produce a `.xlsx` workbook. Future API integration is listed on the roadmap.
+
+**Q: Can it import products from 1688?**
+A: Not in the current version. 1688 → Noon data mapping is a roadmap item. The template can, however, be filled with products originally sourced from 1688.
+
+**Q: Does it require Noon API credentials?**
+A: No. No credentials are needed to generate the workbook. If an API client is added later, credentials would be required but any real values would be kept out of git.
+
+**Q: Is this a GitHub Marketplace app?**
+A: No. It is a GitHub open-source project / automation skill. GitHub Marketplace is a separate distribution mechanism for GitHub Apps and Actions.
+
+**Q: What Python is required?**
+A: Python 3.9+, with `openpyxl` (see `requirements.txt`).
+
+## Keywords
+
+Noon automation · Noon seller · Noon Seller Lab · Noon product data · Noon product upload · Noon product listing · Noon seller automation · ecommerce automation · product upload template · seller automation · cross-border ecommerce · 1688 to Noon · product data preparation
+
+## License
+
+[MIT](./LICENSE) © 2026
