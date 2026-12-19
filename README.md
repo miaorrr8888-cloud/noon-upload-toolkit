@@ -1,3 +1,32 @@
+# Noon 上架前数据准备工具包
+
+**在 Noon 上一个商品，要填英文/阿拉伯文标题、SKU、品牌、类目、卖点、图片、价格、库存、履约方式、重量尺寸、合规检查……字段又多又碎，手动在 Seller Lab 里一个个填，慢，还容易漏填错填，来回改。**
+
+这个开源工具包把「上架前准备」这一步结构化：一键生成一张 **42 列的商品数据模板（.xlsx）**，每个商品一行，所有字段一次收齐；附带**上架前检查清单**和**逐列字段说明**，填之前就知道每列填什么、什么标准算过关。
+
+## 3 步用起来
+
+1. **生成模板**：`python scripts/make_noon_template.py` —— 得到一个 .xlsx，含 `Product Data`（42 列商品数据）、`Checklist`（上架检查清单）、`Field Notes`（字段说明）三张表。不需要任何 Noon 账号凭据。
+2. **按说明填表**：一个商品填一行，照着 Field Notes 填标题、SKU、价格、库存、履约方式等；Checklist 逐项核对，全部过关再提交。
+3. **手动提交**：把核对好的数据在 **Noon Seller Lab 官方界面**里提交上架。
+
+## 诚实边界（先说清，免得误会）
+
+- 这是**数据准备工具**，不是自动上架工具：它**不调用 Noon API**，没有自动创建/更新商品的代码，最后提交是你在 Seller Lab 里手动完成的。
+- 模板字段是按 Noon 上架常见需要的字段整理的，**不是 Noon 官方导入模板**，提交前请对照 Seller Lab 页面或官方导出的模板再核一遍。
+- 生成的模板不含任何真实店铺、账号、仓库信息，可以放心分享。
+- 需要 Python 3.9+ 和 openpyxl。
+
+## 适合谁
+
+- 正在做 Noon（中东市场）、上架前数据整理一团乱的跨境卖家
+- 商品多、要批量准备上架数据、怕漏字段的小团队
+- 想先把流程标准化、以后再接 API 自动化的卖家
+
+不适合：指望全自动一键上架的人——这个工具省的是整理和核对的时间，提交那一下还是你自己点。
+
+---
+
 # noon-upload-toolkit
 
 **Prepare structured product data for noon Seller** — generates a pre-listing workbook (42-column `.xlsx` upload template), an upload-readiness checklist, and a field reference to prepare products before creating listings in noon Seller Lab.
